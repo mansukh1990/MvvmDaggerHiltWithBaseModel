@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.mvvmdaggerbasemodel.ui.fragment.HomeFragment"
+        android:label="HomeFragment" >
+        <action
+            android:id="@+id/action_homeFragment_to_addCommentFragment"
+            app:destination="@id/addCommentFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_editCommentFragment"
+            app:destination="@id/editCommentFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/addCommentFragment"
+        android:name="com.example.mvvmdaggerbasemodel.ui.fragment.AddCommentFragment"
+        android:label="AddCommentFragment" >
+        <action
+            android:id="@+id/action_addCommentFragment_to_homeFragment"
+            app:destination="@id/homeFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/editCommentFragment"
+        android:name="com.example.mvvmdaggerbasemodel.ui.fragment.EditCommentFragment"
+        android:label="EditCommentFragment" >
+        <action
+            android:id="@+id/action_editCommentFragment_to_homeFragment"
+            app:destination="@id/homeFragment" />
+    </fragment>
+</navigation>

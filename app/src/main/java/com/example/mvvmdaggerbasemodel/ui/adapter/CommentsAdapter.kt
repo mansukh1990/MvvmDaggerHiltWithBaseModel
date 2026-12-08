@@ -11,18 +11,14 @@ class CommentsAdapter(
     override fun getLayout() =
         R.layout.item_comment
 
-
     override fun onBindViewHolder(
         holder: BaseViewHolder<ItemCommentBinding>,
         position: Int
     ) {
-        holder.binding.comment = items[position]
-        holder.binding.txtComment.setOnClickListener {
-            itemClickListener?.invoke(it, items[position], position)
-        }
+        holder.binding.noteTitle.text = items[position].user?.fullName ?: ""
+        holder.binding.noteDesc.text = items[position].body ?: ""
         holder.binding.root.setOnClickListener {
             itemClickListener?.invoke(it, items[position], position)
         }
-
     }
 }

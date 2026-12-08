@@ -1,12 +1,11 @@
 package com.example.mvvmdaggerbasemodel.ui.fragment
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.mvvmdaggerbasemodel.R
 import com.example.mvvmdaggerbasemodel.databinding.FragmentHomeBinding
-import com.example.mvvmdaggerbasemodel.model.response.Comment
 import com.example.mvvmdaggerbasemodel.model.response.CommentsResponse
 import com.example.mvvmdaggerbasemodel.network.ApiResp
 import com.example.mvvmdaggerbasemodel.network.Resource
@@ -23,7 +22,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, CommentsViewModel>() {
     override fun provideViewModel() = viewModels<CommentsViewModel>().value
 
     private lateinit var commentsAdapter: CommentsAdapter
-
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentHomeBinding
         get() = FragmentHomeBinding::inflate
@@ -45,28 +43,35 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, CommentsViewModel>() {
             is Resource.Success -> {
                 dismissProgressDialog()
 
-                status.data?.data?.let { commentsResp ->
-                    commentsAdapter = CommentsAdapter(commentsResp.comments as ArrayList<Comment>)
-                    binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
-                    binding.recyclerView.adapter = commentsAdapter
+                val commentList = status.data?.data?.comments
+                if (!commentList.isNullOrEmpty()) {
+                    binding.homeRecyclerView.visibility = View.VISIBLE
+                    binding.emptyNotesImage.visibility = View.GONE
+
+                    commentsAdapter = CommentsAdapter(ArrayList(commentList))
+                    binding.homeRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+                    binding.homeRecyclerView.adapter = commentsAdapter
 
                     commentsAdapter.itemClickListener = { view, item, _ ->
-                        when (view.id) {
-                            R.id.txt_comment -> {
-                                requireActivity().showToast(item.body)
-                            }
-                        }
+
                     }
+                } else {
+                    binding.homeRecyclerView.visibility = View.GONE
+                    binding.emptyNotesImage.visibility = View.VISIBLE
                 }
             }
 
             is Resource.DataError -> {
                 dismissProgressDialog()
+                binding.homeRecyclerView.visibility = View.GONE
+                binding.emptyNotesImage.visibility = View.VISIBLE
                 requireActivity().showToast(status.message.toString())
             }
 
             is Resource.Empty -> {
                 dismissProgressDialog()
+                binding.homeRecyclerView.visibility = View.GONE
+                binding.emptyNotesImage.visibility = View.VISIBLE
             }
         }
     }

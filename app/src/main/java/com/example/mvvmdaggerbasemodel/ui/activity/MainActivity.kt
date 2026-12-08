@@ -19,7 +19,7 @@ class MainActivity : BaseActivity<ActivityMainBinding, MainViewModel>() {
 
 
     override fun setupView(binding: ActivityMainBinding) {
-        addFragment(HomeFragment(), getString(R.string.home_fragment_tag))
+      //  addFragment(HomeFragment(), getString(R.string.home_fragment_tag))
         setToolbar()
         updateToolbarIcon(Constant.ICON_MENU)
         setToolbarTitle(getString(R.string.home_fragment_tag))
