@@ -1,10 +1,13 @@
 package com.example.mvvmdaggerbasemodel.ui.fragment
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.mvvmdaggerbasemodel.R
 import com.example.mvvmdaggerbasemodel.databinding.FragmentHomeBinding
 import com.example.mvvmdaggerbasemodel.model.response.CommentsResponse
 import com.example.mvvmdaggerbasemodel.network.ApiResp
@@ -28,6 +31,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, CommentsViewModel>() {
 
     override fun setupView(binding: FragmentHomeBinding) {
         viewModel.getComments()
+        binding.swipeRefreshLayout.setOnRefreshListener {
+            viewModel.getComments()
+        }
+        binding.addNoteFab.setOnClickListener {
+            findNavController().navigate(R.id.action_homeFragment_to_addCommentFragment)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getComments()
     }
 
     override fun observeViewModel() {
@@ -37,24 +51,28 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, CommentsViewModel>() {
     private fun handleCommentsResponse(status: Resource<ApiResp<CommentsResponse?>>) {
         when (status) {
             is Resource.Loading -> {
-                showProgressDialog("Loading comments...")
+                if (!binding.swipeRefreshLayout.isRefreshing) {
+                    showProgressDialog("Loading comments...")
+                }
             }
 
             is Resource.Success -> {
                 dismissProgressDialog()
+                binding.swipeRefreshLayout.isRefreshing = false
 
                 val commentList = status.data?.data?.comments
                 if (!commentList.isNullOrEmpty()) {
                     binding.homeRecyclerView.visibility = View.VISIBLE
                     binding.emptyNotesImage.visibility = View.GONE
 
-                    commentsAdapter = CommentsAdapter(ArrayList(commentList))
+                    commentsAdapter = CommentsAdapter(ArrayList(commentList)) { item ->
+                        val bundle = Bundle().apply {
+                            putParcelable("comment", item)
+                        }
+                        findNavController().navigate(R.id.action_homeFragment_to_editCommentFragment, bundle)
+                    }
                     binding.homeRecyclerView.layoutManager = LinearLayoutManager(requireContext())
                     binding.homeRecyclerView.adapter = commentsAdapter
-
-                    commentsAdapter.itemClickListener = { view, item, _ ->
-
-                    }
                 } else {
                     binding.homeRecyclerView.visibility = View.GONE
                     binding.emptyNotesImage.visibility = View.VISIBLE
@@ -63,6 +81,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, CommentsViewModel>() {
 
             is Resource.DataError -> {
                 dismissProgressDialog()
+                binding.swipeRefreshLayout.isRefreshing = false
                 binding.homeRecyclerView.visibility = View.GONE
                 binding.emptyNotesImage.visibility = View.VISIBLE
                 requireActivity().showToast(status.message.toString())
@@ -70,6 +89,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, CommentsViewModel>() {
 
             is Resource.Empty -> {
                 dismissProgressDialog()
+                binding.swipeRefreshLayout.isRefreshing = false
                 binding.homeRecyclerView.visibility = View.GONE
                 binding.emptyNotesImage.visibility = View.VISIBLE
             }

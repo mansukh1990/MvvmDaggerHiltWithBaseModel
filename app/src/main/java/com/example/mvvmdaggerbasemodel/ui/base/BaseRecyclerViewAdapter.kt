@@ -1,7 +1,6 @@
 package com.example.mvvmdaggerbasemodel.ui.base
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
@@ -13,10 +12,7 @@ abstract class BaseRecyclerViewAdapter<T, VDB : ViewDataBinding>(private var ite
     fun addItems(items: List<T>) {
         this.items.addAll(items)
         notifyDataSetChanged()
-
     }
-
-    var itemClickListener: ((view: View, item: T, position: Int) -> Unit)? = null
 
     abstract fun getLayout(): Int
 

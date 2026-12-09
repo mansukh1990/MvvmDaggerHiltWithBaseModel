@@ -15,23 +15,29 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
+data class CommentsRequest(
+    val limit: Int = 0,
+    val skip: Int = 0
+)
+
 class GetCommentsUseCase @Inject constructor(
     private val apiService: ApiService,
     private val commentDao: CommentDao
-) : BaseUseCase<Unit, CommentsResponse>() {
+) : BaseUseCase<CommentsRequest, CommentsResponse>() {
 
-    override suspend fun execute(request: Unit): Flow<Resource<ApiResp<CommentsResponse?>>> = flow {
+    override suspend fun execute(request: CommentsRequest): Flow<Resource<ApiResp<CommentsResponse?>>> = flow {
         emit(Resource.Loading())
         try {
-            val response = apiService.getComments()
+            val response = apiService.getComments(request.limit, request.skip)
             if (response.isSuccessful && response.body() != null) {
                 val responseBody = response.body()
 
-                // Save fetched comments to Room database
                 responseBody?.comments?.let { commentsList ->
                     val entities = commentsList.mapNotNull { it.toEntity() }
-                    if (entities.isNotEmpty()) {
+                    if (entities.isNotEmpty() && request.skip == 0) {
                         commentDao.clearComments()
+                        commentDao.insertComments(entities)
+                    } else if (entities.isNotEmpty()) {
                         commentDao.insertComments(entities)
                     }
                 }

@@ -1,6 +1,7 @@
 package com.example.mvvmdaggerbasemodel.ui.base
 
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -88,6 +89,22 @@ abstract class BaseActivity<VB : ViewBinding, VM : BaseViewModel> : AppCompatAct
     fun setToolbarTitle(title: String) {
         val toolbarTitle = findViewById<TextView>(R.id.toolbarTitle)
         toolbarTitle?.text = title
+    }
+
+    fun showSaveAction(show: Boolean, onClick: () -> Unit = {}) {
+        val ivSave = findViewById<ImageView>(R.id.ivSave)
+        ivSave?.let {
+            it.visibility = if (show) View.VISIBLE else View.GONE
+            it.setOnClickListener { onClick() }
+        }
+    }
+
+    fun showDeleteAction(show: Boolean, onClick: () -> Unit = {}) {
+        val ivDelete = findViewById<ImageView>(R.id.ivDelete)
+        ivDelete?.let {
+            it.visibility = if (show) View.VISIBLE else View.GONE
+            it.setOnClickListener { onClick() }
+        }
     }
 
     fun updateToolbarIcon(icon: String, onMenuClick: (() -> Unit)? = null) {

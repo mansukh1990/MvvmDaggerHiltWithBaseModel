@@ -6,8 +6,10 @@ import com.example.mvvmdaggerbasemodel.model.response.Comment
 import com.example.mvvmdaggerbasemodel.ui.base.BaseRecyclerViewAdapter
 
 class CommentsAdapter(
-    private val items: ArrayList<Comment>
+    private val items: ArrayList<Comment>,
+    private val onItemClick: (Comment) -> Unit
 ) : BaseRecyclerViewAdapter<Comment, ItemCommentBinding>(items) {
+
     override fun getLayout() =
         R.layout.item_comment
 
@@ -15,10 +17,11 @@ class CommentsAdapter(
         holder: BaseViewHolder<ItemCommentBinding>,
         position: Int
     ) {
-        holder.binding.noteTitle.text = items[position].user?.fullName ?: ""
-        holder.binding.noteDesc.text = items[position].body ?: ""
+        val item = items[position]
+        holder.binding.noteTitle.text = item.user?.fullName ?: ""
+        holder.binding.noteDesc.text = item.body ?: ""
         holder.binding.root.setOnClickListener {
-            itemClickListener?.invoke(it, items[position], position)
+            onItemClick(item)
         }
     }
 }

@@ -5,5 +5,7 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.MVVMDaggerBasemodel" parent="Base.Theme.MVVMDaggerBasemodel" />
+    <style name="Theme.MVVMDaggerBasemodel" parent="Base.Theme.MVVMDaggerBasemodel" >
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+    </style>
 </resources>
